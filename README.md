@@ -204,13 +204,14 @@ radiorange --mode ablation --ablation-mode ablation --trials 100
 If you use RadioRange-Sim in your research:
 
 ```bibtex
-@inproceedings{RadioRange,
-  title={RadioRange: An Open-Source Digital Twin-based Ranging Simulator for UWB, Wi-Fi, and 5G},
-  author={Lyu, Zhen, et.al.},
-  booktitle={on going...},
-  pages={},
-  year={},
-  organization={IEEE}
+@misc{lyu2026radiorange,
+      title={RadioRange: An Open-Source Digital Twin-based Ranging Simulator for UWB, Wi-Fi, and 5G}, 
+      author={Zhen Lyu and Yidi Chen and Li-Ta Hsu and Guohao Zhang},
+      year={2026},
+      eprint={2606.23708},
+      archivePrefix={arXiv},
+      primaryClass={eess.SP},
+      url={https://arxiv.org/abs/2606.23708}
 }
 
 @article{lyu2025wi,
