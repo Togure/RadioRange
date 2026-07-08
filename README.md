@@ -130,6 +130,42 @@ Output: `outputs/fingerprint/<name>_<ts>/` — per-AP radio maps (RSSI + Range +
 
 ---
 
+## Examples
+
+### Dynamic Trajectory Simulation in a Campus Building
+
+RadioRange's native ray-tracing assumes **ideal static conditions**: clean geometric line-of-sight equals radio line-of-sight, and each wall adds a fixed deterministic delay. In real dynamic experiments — a walking user holding a phone — measurements are degraded by RSSI-dependent multipath, human body blocking, and motion jitter.
+
+We compare both paradigms against real WiFi RTT data collected on a 92-second walking trajectory with 5 APs in a campus building (Experiment CD-3F).
+
+**Static model** (RadioRange native):
+
+$$y = d + \delta \cdot m + \varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, \sigma^2)$$
+
+**Dynamic model** (stochastic multi-wall, fitted to motion data):
+
+$$y - d \sim \mathcal{N}\left(\mu_{LOS} + \delta \cdot m,\quad \sigma^2_{LOS} + m \cdot \sigma^2_w\right)$$
+
+where $\mu_{LOS}$ captures RSSI-dependent multipath bias, and each wall contributes a random delay $w_i \sim \mathcal{N}(\delta, \sigma^2_w)$ — variance grows with wall count (heteroscedastic).
+
+<img src="assets/fig9_illustration.png" alt="RadioRange illustration" width="80%">
+*Fig. 9 — RadioRange simulation overview: ray-tracing channel modeling, impairment injection, and first-path detection for WiFi RTT ranging.*
+
+<img src="assets/fig10_dynamic_vs_static.png" alt="Static vs Dynamic" width="100%">
+*Fig. 10 — Three-way comparison: Ideal stationary simulation (green), motion-aware stochastic model (red), and real WiFi RTT measurements (blue). (a) Signed error distributions. (b) Error vs. wall count with heteroscedastic fits — the static model overestimates wall effects (δ=1.18, R²=0.22) while the dynamic model matches real R² (0.020 vs. 0.022). (c) Error CDFs. (d) LOS/NLOS breakdown. (e) Model parameter comparison (δ, μ_LOS, σ_LOS, σ_w, R²). (f) Standardized residuals — the dynamic model achieves near-Gaussian residuals after accounting for heteroscedastic variance.*
+
+| | Static (Ideal) | Dynamic (Motion) | Real RTT |
+|---|---|---|---|
+| LOS error | 0.27 ± 1.04 m | 2.04 ± 2.75 m | 2.24 ± 3.37 m |
+| NLOS error | 2.33 ± 3.23 m | 2.76 ± 3.33 m | 3.72 ± 3.78 m |
+| R² (weighted) | 0.223 | 0.020 | 0.022 |
+
+**Key findings:** (1) The static model accurately simulates clean propagation (LOS error ≈ 0.3 m) but cannot reproduce the ~2 m bias observed in real motion data. (2) This bias is **RSSI-dependent multipath** (r = −0.61), not constant hardware delay — geometric LOS ≠ radio LOS when a human body and phone orientation attenuate the direct path. (3) The four-parameter dynamic model bridges the gap while preserving the heteroscedastic variance structure expected from physical wall penetration.
+
+> **Reproduce:** `python scripts/run_trajectory_mc_avg.py` (simulation) and `python scripts/stochastic_wall_model.py` (analysis). See `outputs/slam_real_analysis_traj/` for full results and `metadata.json` for experiment documentation.
+
+---
+
 ## Quick Start
 
 ### 1. Install
